@@ -1,0 +1,13 @@
+{
+  "name": "ai-fukushu",
+  "private": true,
+  "scripts": {
+    "dev:web": "cd packages/web && pnpm dev",
+    "dev:api": "cd packages/api && pnpm dev",
+    "build:web": "cd packages/web && pnpm build",
+    "build:api": "cd packages/api && pnpm build",
+    "db:generate": "cd packages/api && drizzle-kit generate",
+    "db:migrate:local": "cd packages/api && wrangler d1 migrations apply ai-fukushu-db --local",
+    "db:migrate:remote": "cd packages/api && wrangler d1 migrations apply ai-fukushu-db --remote"
+  }
+}

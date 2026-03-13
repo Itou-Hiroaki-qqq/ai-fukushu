@@ -1,0 +1,16 @@
+name = "ai-fukushu-api"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-fukushu-db"
+database_id = "84d433aa-431b-4fde-88a6-6571cfe2d3e2"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "ai-fukushu-images"

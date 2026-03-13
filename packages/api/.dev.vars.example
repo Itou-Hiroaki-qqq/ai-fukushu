@@ -1,0 +1,2 @@
+GEMINI_API_KEY=your-gemini-api-key-here
+JWT_SECRET=your-jwt-secret-minimum-32-characters-long

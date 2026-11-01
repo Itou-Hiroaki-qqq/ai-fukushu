@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { eq, and, gte, lte, desc, isNotNull } from "drizzle-orm";
 import type { Bindings } from "../types";
 import { authMiddleware } from "../middleware/auth";
+import { dailyLimit } from "../middleware/usageLimit";
 import { getDb } from "../db";
 import { studySessions, questions } from "../db/schema";
 import { generateId } from "../utils/id";
@@ -14,6 +15,9 @@ type Env = { Bindings: Bindings; Variables: { userId: string; email: string } };
 export const testPrepRoutes = new Hono<Env>();
 
 testPrepRoutes.use("*", authMiddleware);
+
+// Gemini を呼ぶエンドポイントには1日の利用上限をかける
+testPrepRoutes.use("/generate", dailyLimit("gemini"));
 
 // POST /api/test-prep/generate
 testPrepRoutes.post("/generate", async (c) => {

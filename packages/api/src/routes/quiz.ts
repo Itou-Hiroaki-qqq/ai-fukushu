@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import type { Bindings } from "../types";
 import { authMiddleware } from "../middleware/auth";
+import { dailyLimit } from "../middleware/usageLimit";
 import { getDb } from "../db";
 import { studySessions, questions } from "../db/schema";
 import { generateId } from "../utils/id";
@@ -18,6 +19,11 @@ export const quizRoutes = new Hono<Env>();
 
 // 全ルートに認証ミドルウェアを適用
 quizRoutes.use("*", authMiddleware);
+
+// Gemini を呼ぶエンドポイントには1日の利用上限をかける
+for (const path of ["/analyze", "/generate", "/explain", "/similar"]) {
+  quizRoutes.use(path, dailyLimit("gemini"));
+}
 
 // POST /api/quiz/analyze - 画像解析してセッション作成
 quizRoutes.post("/analyze", async (c) => {

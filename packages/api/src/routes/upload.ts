@@ -1,13 +1,17 @@
 import { Hono } from "hono";
 import type { Bindings } from "../types";
 import { authMiddleware } from "../middleware/auth";
+import { dailyLimit } from "../middleware/usageLimit";
+
+// 画像1枚あたりの最大サイズ（ストレージの使いすぎを防ぐ）
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
 type Env = { Bindings: Bindings; Variables: { userId: string; email: string } };
 
 export const uploadRoutes = new Hono<Env>();
 
 // POST /api/upload/image
-uploadRoutes.post("/image", authMiddleware, async (c) => {
+uploadRoutes.post("/image", authMiddleware, dailyLimit("upload"), async (c) => {
   const userId = c.get("userId");
   const formData = await c.req.formData();
   const files = formData.getAll("image");
@@ -26,6 +30,13 @@ uploadRoutes.post("/image", authMiddleware, async (c) => {
   for (let i = 0; i < files.length; i++) {
     const file = files[i] as unknown as File;
     if (typeof file === "string") continue;
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      return c.json({ message: "画像は1枚あたり15MB以下にしてください" }, 413);
+    }
+    if (file.type && !file.type.startsWith("image/")) {
+      return c.json({ message: "画像ファイルのみアップロードできます" }, 400);
+    }
 
     const key = `${userId}/${timestamp}/${i}.jpg`;
     await c.env.STORAGE.put(key, file.stream(), {
